@@ -1,0 +1,83 @@
+========================================================================
+Emergency-switch lab · fencing state-machine self-test
+========================================================================
+
+[1] InstanceState epoch high-water mark
+  PASS  epoch1 degraded applied
+  PASS  same epoch+mode is idempotent
+  PASS  same epoch different mode rejected
+  PASS  epoch2 normal applied
+  PASS  equal epoch different mode raises
+  PASS  old epoch1 after epoch2 raises StaleEpoch
+
+[2] pure fence_expiry_event / classify_probe
+  PASS  current scheduled action allowed
+  PASS  done old action fenced
+  PASS  completed action redelivery fenced
+  PASS  future epoch token rejected
+  PASS  classify safe
+  PASS  classify unsafe
+  PASS  classify offline
+
+[3] staged recovery: release safe, renew affected, fence old action
+  PASS  enable epoch=1
+  PASS  all four applied E1 degraded
+  PASS  expiry1 ran, not fenced
+  PASS  inst-1 released at E2 normal
+  PASS  inst-3 released at E2 normal
+  PASS  inst-2 renewed at E3 degraded
+  PASS  inst-4 never received E3 while offline (still E1)
+  PASS  controller high-water epoch=3
+  PASS  E3 renewal action armed
+  PASS  renewal targets exactly affected subset
+  PASS  redeliver E1 fenced
+  PASS  inst-2 still E3 degraded after redelivery
+  PASS  stray E2 clear to renewed inst-2 rejected
+  PASS  inst-2 remains E3 degraded after stray
+  PASS  reconnect register delivered desired
+  PASS  inst-4 applies E3 degraded after late register
+  PASS  expiry3 ran
+  PASS  inst-2 final E4 normal
+  PASS  inst-4 final E4 normal
+  PASS  inst-1/3 stay at E2 normal
+  PASS  redeliver E3 after completion fenced
+  staged state-machine scenario OK
+
+[4] uniform recovery: one blind clear even while instance still overloaded
+  PASS  uniform expiry result
+  PASS  inst-1 blind-cleared E2 normal
+  PASS  inst-2 blind-cleared E2 normal WHILE overload=0.98 (failure window opens)
+  PASS  inst-3 blind-cleared E2 normal
+  PASS  inst-4 clear delivery failed offline; desired still E2 normal
+  PASS  no renewal action armed in uniform
+  PASS  E1 redelivery fenced in uniform too
+  PASS  inst-4 boots/applies normal E2 on reconnect (no degradation renewal)
+  uniform state-machine scenario OK
+========================================================================
+RESULT: 42 passed, 0 failed
+
+[stderr]
+[2026-12-06T04:51:38.453] inst-x APPLY epoch=1 mode=degraded expires=1000.0 reason=enable
+[2026-12-06T04:51:38.453] inst-x REJECT epoch-conflict epoch=1 existing=degraded received=normal reason=conflict
+[2026-12-06T04:51:38.453] inst-x APPLY epoch=2 mode=normal expires=None reason=clear
+[2026-12-06T04:51:38.453] inst-x REJECT epoch-conflict epoch=2 existing=normal received=degraded reason=stale-dup
+[2026-12-06T04:51:38.453] inst-x REJECT stale config epoch=1 mode=degraded (applied=2) reason=old-action
+[2026-12-06T04:51:38.475] inst-1 APPLY epoch=1 mode=degraded expires=1796503908.4754653 reason=enable_emergency_cut
+[2026-12-06T04:51:38.475] inst-2 APPLY epoch=1 mode=degraded expires=1796503908.4754653 reason=enable_emergency_cut
+[2026-12-06T04:51:38.475] inst-3 APPLY epoch=1 mode=degraded expires=1796503908.4754653 reason=enable_emergency_cut
+[2026-12-06T04:51:38.475] inst-4 APPLY epoch=1 mode=degraded expires=1796503908.4754653 reason=enable_emergency_cut
+[2026-12-06T04:51:38.476] inst-1 APPLY epoch=2 mode=normal expires=None reason=probe_passed_release_1
+[2026-12-06T04:51:38.476] inst-3 APPLY epoch=2 mode=normal expires=None reason=probe_passed_release_1
+[2026-12-06T04:51:38.476] inst-2 APPLY epoch=3 mode=degraded expires=1796503910.4761815 reason=renew_affected_unsafe_from_1
+[2026-12-06T04:51:38.476] inst-2 REJECT stale config epoch=2 mode=normal (applied=3) reason=delayed-clear
+[2026-12-06T04:51:38.476] inst-4 APPLY epoch=3 mode=degraded expires=1796503910.4761815 reason=reconnect_register
+[2026-12-06T04:51:38.476] inst-2 APPLY epoch=4 mode=normal expires=None reason=probe_passed_release_3
+[2026-12-06T04:51:38.476] inst-4 APPLY epoch=4 mode=normal expires=None reason=probe_passed_release_3
+[2026-12-06T04:51:38.477] inst-1 APPLY epoch=1 mode=degraded expires=1796503908.4770784 reason=enable_emergency_cut
+[2026-12-06T04:51:38.477] inst-2 APPLY epoch=1 mode=degraded expires=1796503908.4770784 reason=enable_emergency_cut
+[2026-12-06T04:51:38.477] inst-3 APPLY epoch=1 mode=degraded expires=1796503908.4770784 reason=enable_emergency_cut
+[2026-12-06T04:51:38.477] inst-4 APPLY epoch=1 mode=degraded expires=1796503908.4770784 reason=enable_emergency_cut
+[2026-12-06T04:51:38.477] inst-1 APPLY epoch=2 mode=normal expires=None reason=uniform_clear_after_expiry_1
+[2026-12-06T04:51:38.477] inst-2 APPLY epoch=2 mode=normal expires=None reason=uniform_clear_after_expiry_1
+[2026-12-06T04:51:38.477] inst-3 APPLY epoch=2 mode=normal expires=None reason=uniform_clear_after_expiry_1
+[2026-12-06T04:51:38.477] inst-4 APPLY epoch=2 mode=normal expires=None reason=reconnect_register

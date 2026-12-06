@@ -1,0 +1,126 @@
+{
+  "inst-1": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-1",
+      "pid": 728,
+      "status": "ok",
+      "time_wall": 1796503928.3907125,
+      "uptime_s": 29.425,
+      "load": 0.35,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 2,
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503909.3245404,
+        "applied_at_mono": 1526637.293312841,
+        "reason": "uniform_clear_after_expiry_1",
+        "pid": 728
+      },
+      "counters": {
+        "requests": 81,
+        "degraded_served": 30,
+        "normal_ok": 51,
+        "failed": 0,
+        "stale_rejects": 0
+      }
+    },
+    "error": null
+  },
+  "inst-2": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-2",
+      "pid": 733,
+      "status": "ok",
+      "time_wall": 1796503928.3916094,
+      "uptime_s": 29.325,
+      "load": 0.4,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 2,
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503909.3261168,
+        "applied_at_mono": 1526637.294889496,
+        "reason": "uniform_clear_after_expiry_1",
+        "pid": 733
+      },
+      "counters": {
+        "requests": 81,
+        "degraded_served": 30,
+        "normal_ok": 36,
+        "failed": 15,
+        "stale_rejects": 0
+      }
+    },
+    "error": null
+  },
+  "inst-3": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-3",
+      "pid": 738,
+      "status": "ok",
+      "time_wall": 1796503928.3923411,
+      "uptime_s": 29.215,
+      "load": 0.45,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 2,
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503909.3274934,
+        "applied_at_mono": 1526637.296265729,
+        "reason": "uniform_clear_after_expiry_1",
+        "pid": 738
+      },
+      "counters": {
+        "requests": 81,
+        "degraded_served": 30,
+        "normal_ok": 51,
+        "failed": 0,
+        "stale_rejects": 0
+      }
+    },
+    "error": null
+  },
+  "inst-4": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-4",
+      "pid": 1004,
+      "status": "ok",
+      "time_wall": 1796503928.392985,
+      "uptime_s": 14.008,
+      "load": 0.5,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 2,
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503914.3882134,
+        "applied_at_mono": 1526642.356985683,
+        "reason": "reconnect_register",
+        "pid": 1004
+      },
+      "counters": {
+        "requests": 36,
+        "degraded_served": 0,
+        "normal_ok": 29,
+        "failed": 7,
+        "stale_rejects": 0
+      }
+    },
+    "error": null
+  }
+}

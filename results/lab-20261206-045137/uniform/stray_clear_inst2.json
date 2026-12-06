@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "response": {
+    "ok": true,
+    "idempotent": true,
+    "applied": {
+      "epoch": 2,
+      "mode": "normal",
+      "expires_at_wall": null,
+      "applied_at_wall": 1796503909.3261168,
+      "applied_at_mono": 1526637.294889496,
+      "reason": "uniform_clear_after_expiry_1",
+      "pid": 733
+    }
+  },
+  "error": null,
+  "t": 13.50014878809452
+}

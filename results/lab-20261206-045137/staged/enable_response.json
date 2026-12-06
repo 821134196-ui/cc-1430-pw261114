@@ -1,0 +1,101 @@
+{
+  "ok": true,
+  "epoch": 1,
+  "due_wall": 1796503938.948816,
+  "strategy": "staged",
+  "deliveries": [
+    {
+      "instance_id": "inst-1",
+      "epoch": 1,
+      "mode": "degraded",
+      "reason": "enable_emergency_cut",
+      "status": 200,
+      "ok": true,
+      "duration_ms": 1.9,
+      "transport_error": null,
+      "response": {
+        "ok": true,
+        "idempotent": false,
+        "applied": {
+          "epoch": 1,
+          "mode": "degraded",
+          "expires_at_wall": 1796503938.948816,
+          "applied_at_wall": 1796503928.9505222,
+          "applied_at_mono": 1526656.919295496,
+          "reason": "enable_emergency_cut",
+          "pid": 1276
+        }
+      }
+    },
+    {
+      "instance_id": "inst-2",
+      "epoch": 1,
+      "mode": "degraded",
+      "reason": "enable_emergency_cut",
+      "status": 200,
+      "ok": true,
+      "duration_ms": 1.2,
+      "transport_error": null,
+      "response": {
+        "ok": true,
+        "idempotent": false,
+        "applied": {
+          "epoch": 1,
+          "mode": "degraded",
+          "expires_at_wall": 1796503938.948816,
+          "applied_at_wall": 1796503928.952031,
+          "applied_at_mono": 1526656.920803864,
+          "reason": "enable_emergency_cut",
+          "pid": 1281
+        }
+      }
+    },
+    {
+      "instance_id": "inst-3",
+      "epoch": 1,
+      "mode": "degraded",
+      "reason": "enable_emergency_cut",
+      "status": 200,
+      "ok": true,
+      "duration_ms": 1.1,
+      "transport_error": null,
+      "response": {
+        "ok": true,
+        "idempotent": false,
+        "applied": {
+          "epoch": 1,
+          "mode": "degraded",
+          "expires_at_wall": 1796503938.948816,
+          "applied_at_wall": 1796503928.9535606,
+          "applied_at_mono": 1526656.922333744,
+          "reason": "enable_emergency_cut",
+          "pid": 1286
+        }
+      }
+    },
+    {
+      "instance_id": "inst-4",
+      "epoch": 1,
+      "mode": "degraded",
+      "reason": "enable_emergency_cut",
+      "status": 200,
+      "ok": true,
+      "duration_ms": 1.3,
+      "transport_error": null,
+      "response": {
+        "ok": true,
+        "idempotent": false,
+        "applied": {
+          "epoch": 1,
+          "mode": "degraded",
+          "expires_at_wall": 1796503938.948816,
+          "applied_at_wall": 1796503928.9549432,
+          "applied_at_mono": 1526656.923715895,
+          "reason": "enable_emergency_cut",
+          "pid": 1291
+        }
+      }
+    }
+  ],
+  "scheduler_due_mono": 1526666.917597
+}

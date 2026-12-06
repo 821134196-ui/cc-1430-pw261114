@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>应急开关控制器 · 策略对比报告</title>
+<style>
+:root {
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10);
+  --c-uniform:#2a78d6; --c-staged:#eb6834; --c-critical:#d03b3b; --c-gray:#898781;
+  --good:#0ca30c; --warn:#b06d00; --bad:#d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10);
+    --c-uniform:#3987e5; --c-staged:#d95926; --c-critical:#e66767; --c-gray:#9a9890;
+    --good:#0ca30c; --warn:#fab219; --bad:#e66767;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.55; }
+.viz-root { max-width:1080px; margin:0 auto; padding:28px 20px 64px; }
+h1 { font-size:26px; margin:0 0 4px; }
+.sub { color:var(--ink-2); margin:0 0 20px; font-size:14px; }
+h2 { font-size:17px; margin:0 0 12px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:18px 0 22px; }
+.tile { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+.tile-title { font-size:12.5px; color:var(--ink-2); }
+.tile-value { font-size:24px; font-weight:700; margin:4px 0; font-variant-numeric:tabular-nums; }
+.tile-sub { font-size:12px; color:var(--muted); }
+.tile-good .tile-value { color:var(--good); }
+.tile-warn .tile-value { color:var(--warn); }
+.tile-bad .tile-value { color:var(--bad); }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  padding:18px 20px; margin:16px 0; }
+.chart-card { padding-bottom:10px; }
+.chart-svg { display:block; }
+.legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--ink-2); margin:2px 0 10px; }
+.legend span { display:inline-flex; align-items:center; gap:7px; }
+.legend i { width:14px; height:14px; border-radius:3px; display:inline-block; }
+.legend .legend-line { height:4px; border-radius:2px; }
+.grid { stroke:var(--grid); stroke-width:1; }
+.axis { stroke:var(--axis); stroke-width:1.2; }
+.lane { fill:var(--grid); opacity:.55; }
+.marker { stroke:var(--bad); stroke-width:1.4; stroke-dasharray:5 4; opacity:.8; }
+.marker-soft { stroke:var(--muted); stroke-width:1.2; stroke-dasharray:5 4; opacity:.8; }
+.t-title { font-size:13.5px; font-weight:600; fill:var(--ink); }
+.t-label { font-size:12.5px; fill:var(--ink-2); }
+.t-muted { font-size:11px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+.t-value { font-size:11.5px; font-weight:600; fill:var(--ink); font-variant-numeric:tabular-nums; }
+.t-marker { font-size:11px; font-weight:600; fill:var(--bad); }
+.line { fill:none; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; }
+.mark { cursor:pointer; transition:opacity .12s; }
+.mark:hover { opacity:.82; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--grid); vertical-align:top; }
+th { color:var(--ink-2); font-weight:600; white-space:nowrap; }
+td.num { font-variant-numeric:tabular-nums; }
+.mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.small { font-size:11.5px; color:var(--ink-2); }
+.hl-bad td { font-weight:600; }
+.badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+.badge.pass { background:rgba(12,163,12,.14); color:var(--good); }
+.badge.fail { background:rgba(208,59,59,.14); color:var(--bad); }
+.note { color:var(--ink-2); font-size:13px; }
+#tooltip { position:fixed; pointer-events:none; z-index:99; max-width:320px; background:var(--ink); color:var(--page);
+  padding:7px 10px; border-radius:8px; font-size:12px; opacity:0; transition:opacity .1s;
+  box-shadow:0 6px 20px rgba(0,0,0,.25); white-space:pre-line; }
+code { background:var(--grid); padding:1px 5px; border-radius:5px; font-size:12px; }
+footer { color:var(--muted); font-size:12px; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1>应急开关控制器 · 统一清除 vs 探测逐实例解除</h1>
+  <p class="sub">真实本地 HTTP 服务 · 4 个实例进程 · 相同故障时间线 · 证据来自 client_requests / controller events / instance reports</p>
+  <section class="tiles"><div class="tile tile-good"><div class="tile-title">应用 503 失败</div><div class="tile-value">22 → 0</div><div class="tile-sub">逐实例减少 22 条</div></div><div class="tile tile-neutral"><div class="tile-title">不可达请求</div><div class="tile-value">41 / 41</div><div class="tile-sub">离线故障相同，与策略无关</div></div><div class="tile tile-warn"><div class="tile-title">降级时长(实例·秒)</div><div class="tile-value">31.49 → 50.43</div><div class="tile-sub">多保持 18.94s 换取零过载失败</div></div><div class="tile tile-good"><div class="tile-title">降级兜底请求</div><div class="tile-value">94 → 151</div><div class="tile-sub">高成本功能被切走但请求仍 200</div></div><div class="tile tile-good"><div class="tile-title">Fencing 校验</div><div class="tile-value">5/5</div><div class="tile-sub">旧到期动作无法关闭续期开关</div></div></section>
+  <section class="card chart-card"><h2>① 失败请求构成对比</h2><div class="legend"><span><i style="background:#d03b3b"></i>应用失败 503（过载下恢复过早）</span><span><i style="background:#898781"></i>不可达（inst-4 真实离线窗口，两策略相同）</span></div><svg viewBox="0 0 560 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" class="chart-svg"><line class="grid" x1="52" y1="274.0" x2="542" y2="274.0"/><text class="t-muted" x="44" y="278.0" text-anchor="end">0</text><line class="grid" x1="52" y1="213.0" x2="542" y2="213.0"/><text class="t-muted" x="44" y="217.0" text-anchor="end">18</text><line class="grid" x1="52" y1="152.0" x2="542" y2="152.0"/><text class="t-muted" x="44" y="156.0" text-anchor="end">36</text><line class="grid" x1="52" y1="91.0" x2="542" y2="91.0"/><text class="t-muted" x="44" y="95.0" text-anchor="end">55</text><line class="grid" x1="52" y1="30.0" x2="542" y2="30.0"/><text class="t-muted" x="44" y="34.0" text-anchor="end">73</text><line class="axis" x1="52" y1="274" x2="542" y2="274"/><rect class="mark" x="126.5" y="138.0" width="96" height="135.0" rx="3" style="fill:#898781" data-tip="统一清除 · 不可达(离线): 41 条"/><rect class="mark" x="126.5" y="64.4" width="96" height="71.5" rx="3" style="fill:#d03b3b" data-tip="统一清除 · 应用 503: 22 条"/><text class="t-value" x="174.5" y="55.4" text-anchor="middle">63</text><text class="t-label" x="174.5" y="296" text-anchor="middle">统一清除</text><text class="t-muted" x="174.5" y="312" text-anchor="middle">uniform</text><rect class="mark" x="371.5" y="138.0" width="96" height="135.0" rx="3" style="fill:#898781" data-tip="探测逐实例解除 · 不可达(离线): 41 条"/><text class="t-value" x="419.5" y="129.0" text-anchor="middle">41</text><text class="t-label" x="419.5" y="296" text-anchor="middle">探测逐实例解除</text><text class="t-muted" x="419.5" y="312" text-anchor="middle">staged</text><text class="t-title" x="52" y="18">失败请求构成（条）</text></svg></section><section class="card chart-card"><h2>② 各实例实际降级持续时长</h2><div class="legend"><span><i style="background:#2a78d6"></i>统一清除</span><span><i style="background:#eb6834"></i>探测逐实例解除</span></div><svg viewBox="0 0 620 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" class="chart-svg"><line class="grid" x1="52" y1="274.0" x2="602" y2="274.0"/><text class="t-muted" x="44" y="278.0" text-anchor="end">0s</text><line class="grid" x1="52" y1="214.0" x2="602" y2="214.0"/><text class="t-muted" x="44" y="218.0" text-anchor="end">6s</text><line class="grid" x1="52" y1="154.0" x2="602" y2="154.0"/><text class="t-muted" x="44" y="158.0" text-anchor="end">12s</text><line class="grid" x1="52" y1="94.0" x2="602" y2="94.0"/><text class="t-muted" x="44" y="98.0" text-anchor="end">19s</text><line class="grid" x1="52" y1="34.0" x2="602" y2="34.0"/><text class="t-muted" x="44" y="38.0" text-anchor="end">25s</text><line class="axis" x1="52" y1="274" x2="602" y2="274"/><rect class="mark" x="91.8" y="178.1" width="26" height="95.9" rx="3" style="fill:var(--c-uniform)" data-tip="inst-1 · 统一清除：实际降级 9.99 秒"/><text class="t-value" x="104.8" y="173.1" text-anchor="middle">10.0</text><rect class="mark" x="123.8" y="178.1" width="26" height="95.9" rx="3" style="fill:var(--c-staged)" data-tip="inst-1 · 探测逐实例解除：实际降级 9.99 秒"/><text class="t-value" x="136.8" y="173.1" text-anchor="middle">10.0</text><text class="t-label" x="120.75" y="296" text-anchor="middle">inst-1</text><rect class="mark" x="229.2" y="178.0" width="26" height="96.0" rx="3" style="fill:var(--c-uniform)" data-tip="inst-2 · 统一清除：实际降级 10.0 秒"/><text class="t-value" x="242.2" y="173.0" text-anchor="middle">10.0</text><rect class="mark" x="261.2" y="62.8" width="26" height="211.2" rx="3" style="fill:var(--c-staged)" data-tip="inst-2 · 探测逐实例解除：实际降级 22.0 秒"/><text class="t-value" x="274.2" y="57.8" text-anchor="middle">22.0</text><text class="t-label" x="258.25" y="296" text-anchor="middle">inst-2</text><rect class="mark" x="366.8" y="178.0" width="26" height="96.0" rx="3" style="fill:var(--c-uniform)" data-tip="inst-3 · 统一清除：实际降级 10.0 秒"/><text class="t-value" x="379.8" y="173.0" text-anchor="middle">10.0</text><rect class="mark" x="398.8" y="178.0" width="26" height="96.0" rx="3" style="fill:var(--c-staged)" data-tip="inst-3 · 探测逐实例解除：实际降级 10.0 秒"/><text class="t-value" x="411.8" y="173.0" text-anchor="middle">10.0</text><text class="t-label" x="395.75" y="296" text-anchor="middle">inst-3</text><rect class="mark" x="504.2" y="259.6" width="26" height="14.4" rx="3" style="fill:var(--c-uniform)" data-tip="inst-4 · 统一清除：实际降级 1.5 秒"/><text class="t-value" x="517.2" y="254.6" text-anchor="middle">1.5</text><rect class="mark" x="536.2" y="193.0" width="26" height="81.0" rx="3" style="fill:var(--c-staged)" data-tip="inst-4 · 探测逐实例解除：实际降级 8.44 秒"/><text class="t-value" x="549.2" y="188.0" text-anchor="middle">8.4</text><text class="t-label" x="533.25" y="296" text-anchor="middle">inst-4</text><text class="t-title" x="52" y="18">各实例实际应用降级配置的持续时长（秒，由 ack/回执重建）</text></svg></section><section class="card chart-card"><h2>③ 降级窗口 Gantt 与到期/续期时刻</h2><div class="legend"><span><i style="background:#2a78d6"></i>统一清除</span><span><i style="background:#eb6834"></i>探测逐实例解除</span><span><i class="legend-line marker"></i>到期时刻</span></div><svg viewBox="0 0 820 300" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" class="chart-svg"><line class="grid" x1="78.0" y1="34" x2="78.0" y2="260"/><text class="t-muted" x="78.0" y="278" text-anchor="middle">0s</text><line class="grid" x1="158.2" y1="34" x2="158.2" y2="260"/><text class="t-muted" x="158.2" y="278" text-anchor="middle">3s</text><line class="grid" x1="238.4" y1="34" x2="238.4" y2="260"/><text class="t-muted" x="238.4" y="278" text-anchor="middle">6s</text><line class="grid" x1="318.7" y1="34" x2="318.7" y2="260"/><text class="t-muted" x="318.7" y="278" text-anchor="middle">9s</text><line class="grid" x1="398.9" y1="34" x2="398.9" y2="260"/><text class="t-muted" x="398.9" y="278" text-anchor="middle">12s</text><line class="grid" x1="479.1" y1="34" x2="479.1" y2="260"/><text class="t-muted" x="479.1" y="278" text-anchor="middle">15s</text><line class="grid" x1="559.3" y1="34" x2="559.3" y2="260"/><text class="t-muted" x="559.3" y="278" text-anchor="middle">18s</text><line class="grid" x1="639.6" y1="34" x2="639.6" y2="260"/><text class="t-muted" x="639.6" y="278" text-anchor="middle">21s</text><line class="grid" x1="719.8" y1="34" x2="719.8" y2="260"/><text class="t-muted" x="719.8" y="278" text-anchor="middle">24s</text><line class="grid" x1="800.0" y1="34" x2="800.0" y2="260"/><text class="t-muted" x="800.0" y="278" text-anchor="middle">27s</text><line class="marker" x1="345.4" y1="32" x2="345.4" y2="260"/><text class="t-marker" x="349.4" y="30">T0 到期</text><line class="marker-soft" x1="666.3" y1="32" x2="666.3" y2="260"/><text class="t-marker" x="670.3" y="30">T1 续期到期</text><text class="t-label" x="68" y="71.5" text-anchor="end">inst-1</text><rect x="78" y="51.0" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="51.0" width="267.3" height="15" rx="4" style="fill:var(--c-uniform)" data-tip="inst-1 · 统一清除：降级 0.0s→10.0s （9.99s, epoch1, 结束于 applied_normal）"/><rect x="78" y="68.6" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="68.6" width="267.3" height="15" rx="4" style="fill:var(--c-staged)" data-tip="inst-1 · 探测逐实例解除：降级 0.0s→10.0s （9.99s, epoch1, 结束于 applied_normal）"/><text class="t-label" x="68" y="126.5" text-anchor="end">inst-2</text><rect x="78" y="106.0" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="106.0" width="267.3" height="15" rx="4" style="fill:var(--c-uniform)" data-tip="inst-2 · 统一清除：降级 0.0s→10.0s （10.0s, epoch1, 结束于 applied_normal）"/><rect x="78" y="123.6" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="123.6" width="588.3" height="15" rx="4" style="fill:var(--c-staged)" data-tip="inst-2 · 探测逐实例解除：降级 0.0s→22.0s （22.0s, epoch1, 结束于 applied_normal）"/><text class="t-label" x="68" y="181.5" text-anchor="end">inst-3</text><rect x="78" y="161.0" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="161.0" width="267.4" height="15" rx="4" style="fill:var(--c-uniform)" data-tip="inst-3 · 统一清除：降级 0.0s→10.0s （10.0s, epoch1, 结束于 applied_normal）"/><rect x="78" y="178.6" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="178.6" width="267.3" height="15" rx="4" style="fill:var(--c-staged)" data-tip="inst-3 · 探测逐实例解除：降级 0.0s→10.0s （10.0s, epoch1, 结束于 applied_normal）"/><text class="t-label" x="68" y="236.5" text-anchor="end">inst-4</text><rect x="78" y="216.0" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="216.0" width="40.1" height="15" rx="4" style="fill:var(--c-uniform)" data-tip="inst-4 · 统一清除：降级 0.0s→1.5s （1.5s, epoch1, 结束于 process_killed）"/><rect x="78" y="233.6" width="722" height="15" rx="3" class="lane"/><rect class="mark" x="78.0" y="233.6" width="40.1" height="15" rx="4" style="fill:var(--c-staged)" data-tip="inst-4 · 探测逐实例解除：降级 0.0s→1.5s （1.5s, epoch1, 结束于 process_killed）"/><rect class="mark" x="480.9" y="233.6" width="185.4" height="15" rx="4" style="fill:var(--c-staged)" data-tip="inst-4 · 探测逐实例解除：降级 15.1s→22.0s （6.94s, epoch3, 结束于 applied_normal）"/><text class="t-title" x="78" y="18">实际降级窗口 Gantt（每实例上条=统一清除，下条=探测逐实例）</text></svg></section><section class="card chart-card"><h2>④ 失败请求时间线</h2><div class="legend"><span><i class="legend-line" style="background:#2a78d6"></i>统一清除</span><span><i class="legend-line" style="background:#eb6834"></i>探测逐实例解除</span></div><svg viewBox="0 0 820 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" class="chart-svg"><line class="grid" x1="46" y1="276.0" x2="802" y2="276.0"/><text class="t-muted" x="38" y="280.0" text-anchor="end">0</text><line class="grid" x1="46" y1="241.4" x2="802" y2="241.4"/><text class="t-muted" x="38" y="245.4" text-anchor="end">1</text><line class="grid" x1="46" y1="206.9" x2="802" y2="206.9"/><text class="t-muted" x="38" y="210.9" text-anchor="end">2</text><line class="grid" x1="46" y1="172.3" x2="802" y2="172.3"/><text class="t-muted" x="38" y="176.3" text-anchor="end">3</text><line class="grid" x1="46" y1="137.7" x2="802" y2="137.7"/><text class="t-muted" x="38" y="141.7" text-anchor="end">4</text><line class="grid" x1="46" y1="103.1" x2="802" y2="103.1"/><text class="t-muted" x="38" y="107.1" text-anchor="end">5</text><line class="grid" x1="46" y1="68.6" x2="802" y2="68.6"/><text class="t-muted" x="38" y="72.6" text-anchor="end">6</text><line class="grid" x1="46" y1="34.0" x2="802" y2="34.0"/><text class="t-muted" x="38" y="38.0" text-anchor="end">7</text><text class="t-muted" x="59.5" y="296" text-anchor="middle">0s</text><text class="t-muted" x="140.5" y="296" text-anchor="middle">3s</text><text class="t-muted" x="221.5" y="296" text-anchor="middle">6s</text><text class="t-muted" x="302.5" y="296" text-anchor="middle">9s</text><text class="t-muted" x="383.5" y="296" text-anchor="middle">12s</text><text class="t-muted" x="464.5" y="296" text-anchor="middle">15s</text><text class="t-muted" x="545.5" y="296" text-anchor="middle">18s</text><text class="t-muted" x="626.5" y="296" text-anchor="middle">21s</text><text class="t-muted" x="707.5" y="296" text-anchor="middle">24s</text><text class="t-muted" x="788.5" y="296" text-anchor="middle">27s</text><line class="marker" x1="316.0" y1="28" x2="316.0" y2="276"/><text class="t-marker" x="320.0" y="26">T0</text><line class="marker" x1="640.0" y1="28" x2="640.0" y2="276"/><text class="t-marker" x="644.0" y="26">T1</text><polyline class="line" points="59.5,276.0 86.5,276.0 113.5,276.0 140.5,276.0 167.5,276.0 194.5,276.0 221.5,276.0 248.5,276.0 275.5,276.0 302.5,276.0 329.5,241.4 356.5,206.9 383.5,206.9 410.5,206.9 437.5,206.9 464.5,172.3 491.5,68.6 518.5,172.3 545.5,241.4 572.5,276.0 599.5,276.0 626.5,276.0 653.5,276.0 680.5,276.0 707.5,276.0 734.5,276.0 761.5,276.0 788.5,276.0" style="stroke:var(--c-uniform)"/><circle class="mark" cx="329.5" cy="241.4" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=10–11s：503 1 条，不可达 3，降级兜底 0"/><circle class="mark" cx="356.5" cy="206.9" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=11–12s：503 2 条，不可达 3，降级兜底 0"/><circle class="mark" cx="383.5" cy="206.9" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=12–13s：503 2 条，不可达 3，降级兜底 0"/><circle class="mark" cx="410.5" cy="206.9" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=13–14s：503 2 条，不可达 3，降级兜底 0"/><circle class="mark" cx="437.5" cy="206.9" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=14–15s：503 2 条，不可达 3，降级兜底 0"/><circle class="mark" cx="464.5" cy="172.3" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=15–16s：503 3 条，不可达 0，降级兜底 0"/><circle class="mark" cx="491.5" cy="68.6" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=16–17s：503 6 条，不可达 0，降级兜底 0"/><circle class="mark" cx="518.5" cy="172.3" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=17–18s：503 3 条，不可达 0，降级兜底 0"/><circle class="mark" cx="545.5" cy="241.4" r="4" style="fill:var(--c-uniform)" data-tip="统一清除 · t=18–19s：503 1 条，不可达 0，降级兜底 0"/><polyline class="line" points="59.5,276.0 86.5,276.0 113.5,276.0 140.5,276.0 167.5,276.0 194.5,276.0 221.5,276.0 248.5,276.0 275.5,276.0 302.5,276.0 329.5,276.0 356.5,276.0 383.5,276.0 410.5,276.0 437.5,276.0 464.5,276.0 491.5,276.0 518.5,276.0 545.5,276.0 572.5,276.0 599.5,276.0 626.5,276.0 653.5,276.0 680.5,276.0 707.5,276.0 734.5,276.0 761.5,276.0 788.5,276.0" style="stroke:var(--c-staged)"/><line class="axis" x1="46" y1="276" x2="802" y2="276"/><text class="t-title" x="46" y="18">每秒应用失败 503 数（T0 到期后：统一清除在过载未恢复窗口放量，逐实例策略被续期挡住）</text></svg></section>
+  <section class="card"><h2>总体指标</h2><div class="table-wrap"><table><thead><tr><th>指标</th><th>统一清除</th><th>探测逐实例</th></tr></thead><tbody><tr><td>总请求数</td><td>324</td><td>324</td></tr><tr><td>成功 200</td><td>261</td><td>283</td></tr><tr class="hl-bad"><td>应用失败 503</td><td>22</td><td>0</td></tr><tr><td>不可达</td><td>41</td><td>41</td></tr><tr><td>其他 HTTP 错误</td><td>0</td><td>0</td></tr><tr class="hl-bad"><td>失败合计</td><td>63</td><td>41</td></tr><tr><td>降级兜底请求</td><td>94</td><td>151</td></tr><tr><td>正常高成本成功</td><td>167</td><td>132</td></tr></tbody></table></div></section><section class="card"><h2>分实例明细</h2><div class="table-wrap"><table><thead><tr><th>实例</th><th>策略</th><th>路由</th><th>503</th><th>不可达</th><th>降级兜底</th><th>可达端失败率</th><th>降级秒数</th><th>实际降级区间(t 秒)</th></tr></thead><tbody><tr><td><b>inst-1</b></td><td>统一清除</td><td>81</td><td>0</td><td>0</td><td>30</td><td>0.0%</td><td class='num'>9.99</td><td class='mono small'>[0.0→10.0]e1 applied_normal</td></tr><tr><td><b>inst-1</b></td><td>探测逐实例解除</td><td>81</td><td>0</td><td>0</td><td>30</td><td>0.0%</td><td class='num'>9.99</td><td class='mono small'>[0.0→10.0]e1 applied_normal</td></tr><tr><td><b>inst-2</b></td><td>统一清除</td><td>81</td><td>15</td><td>0</td><td>30</td><td>18.5%</td><td class='num'>10.0</td><td class='mono small'>[0.0→10.0]e1 applied_normal</td></tr><tr><td><b>inst-2</b></td><td>探测逐实例解除</td><td>81</td><td>0</td><td>0</td><td>66</td><td>0.0%</td><td class='num'>22.0</td><td class='mono small'>[0.0→22.0]e1 applied_normal</td></tr><tr><td><b>inst-3</b></td><td>统一清除</td><td>81</td><td>0</td><td>0</td><td>30</td><td>0.0%</td><td class='num'>10.0</td><td class='mono small'>[0.0→10.0]e1 applied_normal</td></tr><tr><td><b>inst-3</b></td><td>探测逐实例解除</td><td>81</td><td>0</td><td>0</td><td>30</td><td>0.0%</td><td class='num'>10.0</td><td class='mono small'>[0.0→10.0]e1 applied_normal</td></tr><tr><td><b>inst-4</b></td><td>统一清除</td><td>81</td><td>7</td><td>41</td><td>4</td><td>17.5%</td><td class='num'>1.5</td><td class='mono small'>[0.0→1.5]e1 process_killed</td></tr><tr><td><b>inst-4</b></td><td>探测逐实例解除</td><td>81</td><td>0</td><td>41</td><td>25</td><td>0.0%</td><td class='num'>8.44</td><td class='mono small'>[0.0→1.5]e1 process_killed; [15.1→22.0]e3 applied_normal</td></tr></tbody></table></div></section><section class="card"><h2>Fencing / 迟到回执校验</h2><div class="table-wrap"><table><thead><tr><th>校验项</th><th>结果</th><th>证据</th></tr></thead><tbody><tr><td>旧到期动作(epoch=1)重投被控制器 CAS/epoch 栅栏拒绝</td><td><span class="badge pass">通过</span></td><td class='mono small'>redelivery.status=200, fenced=True, reason=stale_epoch action=1 current=3 (current_epoch=3); controller fenced events=1</td></tr><tr><td>迟到的 epoch=2 清除直投已续期的 inst-2 被实例高水位拒绝(409)</td><td><span class="badge pass">通过</span></td><td class='mono small'>stray POST /config epoch=2 -&gt; HTTP 409, body={"ok": false, "error": "stale_epoch", "received_epoch": 2, "applied_epoch": 3, "instance_id": "inst-2"}</td></tr><tr><td>控制器对 inst-2 的配置序列单调推进，续期后无旧 epoch 清除生效</td><td><span class="badge pass">通过</span></td><td class='mono small'>inst-2 ack sequence (epoch,mode)=[(1, 'degraded'), (3, 'degraded'), (4, 'normal')]; renewal_epoch=3</td></tr><tr><td>保护窗口内 inst-2 持续实际应用续期配置(epoch=3, degraded)</td><td><span class="badge pass">通过</span></td><td class='mono small'>samples=18; first=[(13.3, 3, 'degraded', True), (13.8, 3, 'degraded', True)]; last=[(21.3, 3, 'degraded', True), (21.8, 3, 'degraded', True)]</td></tr><tr><td>离线 inst-4 迟到重启后收到并应用续期降级配置(迟到回执)</td><td><span class="badge pass">通过</span></td><td class='mono small'>inst-4 degraded intervals=[(0.0, 1.5, 1, 'process_killed'), (15.068, 22.003, 3, 'applied_normal')]</td></tr></tbody></table></div></section>
+  <section class="card">
+    <h2>机制结论</h2>
+    <p class="note">控制器为每次配置变更分配单调 <b>epoch</b> 栅栏令牌；实例维护 applied epoch 高水位，旧令牌配置返回 409。
+    到期恢复时，<b>uniform</b> 在 T0 对所有可达实例盲清；<b>staged</b> 先探测负载，仅释放安全实例，
+    对仍过载/离线的受影响子集以新 epoch 续期并单独调度 T1。重投的旧 epoch=1 到期动作在控制器入口被栅栏拒绝；
+    直投 inst-2 的迟到 epoch=2 清除被实例 409 拒绝。inst-4 被真实 SIGKILL 后于 t=15s 重启，
+    重新注册时收到最新续期配置（迟到回执）。</p>
+    <p class="note">权衡：逐实例策略把降级时长从 31.49 实例·秒
+    提高到 50.43 实例·秒，
+    但把过载窗口的应用 503 从 22 降到 0。</p>
+  </section>
+  <footer>本报告由 emergency_switch_lab/analyze.py 从运行证据自动生成；配色采用 dataviz 参考调色板（蓝=统一清除，橙=逐实例），已通过 CVD/对比度校验。</footer>
+</div>
+<div id="tooltip"></div>
+<script>
+(function () {
+  var tip = document.getElementById('tooltip');
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (!el) return;
+    tip.textContent = el.getAttribute('data-tip');
+    tip.style.opacity = '1';
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (tip.style.opacity !== '1') return;
+    var x = e.clientX + 14, y = e.clientY + 14;
+    if (x + 320 > window.innerWidth) x = e.clientX - 330;
+    if (y + 60 > window.innerHeight) y = e.clientY - 50;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  document.addEventListener('mouseout', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (el) tip.style.opacity = '0';
+  });
+})();
+</script>
+</body>
+</html>

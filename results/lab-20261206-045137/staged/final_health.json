@@ -1,0 +1,126 @@
+{
+  "inst-1": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-1",
+      "pid": 1276,
+      "status": "ok",
+      "time_wall": 1796503958.0183232,
+      "uptime_s": 29.418,
+      "load": 0.35,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 2,
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503938.952359,
+        "applied_at_mono": 1526666.922570005,
+        "reason": "probe_passed_release_1",
+        "pid": 1276
+      },
+      "counters": {
+        "requests": 81,
+        "degraded_served": 30,
+        "normal_ok": 51,
+        "failed": 0,
+        "stale_rejects": 0
+      }
+    },
+    "error": null
+  },
+  "inst-2": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-2",
+      "pid": 1281,
+      "status": "ok",
+      "time_wall": 1796503958.0190966,
+      "uptime_s": 29.318,
+      "load": 0.4,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 4,
+      "applied": {
+        "epoch": 4,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503950.9586766,
+        "applied_at_mono": 1526678.928887429,
+        "reason": "probe_passed_release_3",
+        "pid": 1281
+      },
+      "counters": {
+        "requests": 81,
+        "degraded_served": 66,
+        "normal_ok": 15,
+        "failed": 0,
+        "stale_rejects": 1
+      }
+    },
+    "error": null
+  },
+  "inst-3": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-3",
+      "pid": 1286,
+      "status": "ok",
+      "time_wall": 1796503958.0199637,
+      "uptime_s": 29.222,
+      "load": 0.45,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 2,
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503938.9541655,
+        "applied_at_mono": 1526666.924376751,
+        "reason": "probe_passed_release_1",
+        "pid": 1286
+      },
+      "counters": {
+        "requests": 81,
+        "degraded_served": 30,
+        "normal_ok": 51,
+        "failed": 0,
+        "stale_rejects": 0
+      }
+    },
+    "error": null
+  },
+  "inst-4": {
+    "status": 200,
+    "body": {
+      "instance_id": "inst-4",
+      "pid": 1549,
+      "status": "ok",
+      "time_wall": 1796503958.020823,
+      "uptime_s": 13.999,
+      "load": 0.5,
+      "safe": true,
+      "degraded": false,
+      "applied_epoch": 4,
+      "applied": {
+        "epoch": 4,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503950.960424,
+        "applied_at_mono": 1526678.930634855,
+        "reason": "probe_passed_release_3",
+        "pid": 1549
+      },
+      "counters": {
+        "requests": 36,
+        "degraded_served": 21,
+        "normal_ok": 15,
+        "failed": 0,
+        "stale_rejects": 0
+      }
+    },
+    "error": null
+  }
+}

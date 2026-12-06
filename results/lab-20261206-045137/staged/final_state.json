@@ -1,0 +1,318 @@
+{
+  "ok": true,
+  "wall": 1796503958.01502,
+  "uptime_s": 29.518,
+  "switch": {
+    "id": "high-cost-report",
+    "feature": "expensive-report",
+    "epoch": 4,
+    "strategy": "staged",
+    "enabled": true,
+    "ttl0_s": 10.0,
+    "renew_ttl_s": 12.0,
+    "enabled_wall": 1796503928.9488177
+  },
+  "instances": {
+    "inst-1": {
+      "url": "http://127.0.0.1:8301",
+      "registered": true,
+      "registered_wall": 1796503928.6046653,
+      "last_seen_wall": 1796503957.7033098,
+      "desired": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_wall": null
+      },
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503938.952359,
+        "applied_at_mono": 1526666.922570005,
+        "reason": "probe_passed_release_1",
+        "pid": 1276
+      },
+      "lease_epoch": null,
+      "latest_report": {
+        "instance_id": "inst-1",
+        "pid": 1276,
+        "ts_wall": 1796503957.70223,
+        "uptime_s": 29.102,
+        "load": 0.35,
+        "safe": true,
+        "degraded": false,
+        "applied_epoch": 2,
+        "applied": {
+          "epoch": 2,
+          "mode": "normal",
+          "expires_at_wall": null,
+          "applied_at_wall": 1796503938.952359,
+          "applied_at_mono": 1526666.922570005,
+          "reason": "probe_passed_release_1",
+          "pid": 1276
+        },
+        "counters": {
+          "requests": 81,
+          "degraded_served": 30,
+          "normal_ok": 51,
+          "failed": 0,
+          "stale_rejects": 0
+        }
+      }
+    },
+    "inst-2": {
+      "url": "http://127.0.0.1:8302",
+      "registered": true,
+      "registered_wall": 1796503928.7057247,
+      "last_seen_wall": 1796503957.7944381,
+      "desired": {
+        "epoch": 4,
+        "mode": "normal",
+        "expires_wall": null
+      },
+      "applied": {
+        "epoch": 4,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503950.9586766,
+        "applied_at_mono": 1526678.928887429,
+        "reason": "probe_passed_release_3",
+        "pid": 1281
+      },
+      "lease_epoch": null,
+      "latest_report": {
+        "instance_id": "inst-2",
+        "pid": 1281,
+        "ts_wall": 1796503957.793273,
+        "uptime_s": 29.092,
+        "load": 0.4,
+        "safe": true,
+        "degraded": false,
+        "applied_epoch": 4,
+        "applied": {
+          "epoch": 4,
+          "mode": "normal",
+          "expires_at_wall": null,
+          "applied_at_wall": 1796503950.9586766,
+          "applied_at_mono": 1526678.928887429,
+          "reason": "probe_passed_release_3",
+          "pid": 1281
+        },
+        "counters": {
+          "requests": 81,
+          "degraded_served": 66,
+          "normal_ok": 15,
+          "failed": 0,
+          "stale_rejects": 1
+        }
+      }
+    },
+    "inst-3": {
+      "url": "http://127.0.0.1:8303",
+      "registered": true,
+      "registered_wall": 1796503928.803536,
+      "last_seen_wall": 1796503957.8939512,
+      "desired": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_wall": null
+      },
+      "applied": {
+        "epoch": 2,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503938.9541655,
+        "applied_at_mono": 1526666.924376751,
+        "reason": "probe_passed_release_1",
+        "pid": 1286
+      },
+      "lease_epoch": null,
+      "latest_report": {
+        "instance_id": "inst-3",
+        "pid": 1286,
+        "ts_wall": 1796503957.8929508,
+        "uptime_s": 29.095,
+        "load": 0.45,
+        "safe": true,
+        "degraded": false,
+        "applied_epoch": 2,
+        "applied": {
+          "epoch": 2,
+          "mode": "normal",
+          "expires_at_wall": null,
+          "applied_at_wall": 1796503938.9541655,
+          "applied_at_mono": 1526666.924376751,
+          "reason": "probe_passed_release_1",
+          "pid": 1286
+        },
+        "counters": {
+          "requests": 81,
+          "degraded_served": 30,
+          "normal_ok": 51,
+          "failed": 0,
+          "stale_rejects": 0
+        }
+      }
+    },
+    "inst-4": {
+      "url": "http://127.0.0.1:8304",
+      "registered": true,
+      "registered_wall": 1796503944.0247762,
+      "last_seen_wall": 1796503957.569876,
+      "desired": {
+        "epoch": 4,
+        "mode": "normal",
+        "expires_wall": null
+      },
+      "applied": {
+        "epoch": 4,
+        "mode": "normal",
+        "expires_at_wall": null,
+        "applied_at_wall": 1796503950.960424,
+        "applied_at_mono": 1526678.930634855,
+        "reason": "probe_passed_release_3",
+        "pid": 1549
+      },
+      "lease_epoch": null,
+      "latest_report": {
+        "instance_id": "inst-4",
+        "pid": 1549,
+        "ts_wall": 1796503957.5686169,
+        "uptime_s": 13.547,
+        "load": 0.5,
+        "safe": true,
+        "degraded": false,
+        "applied_epoch": 4,
+        "applied": {
+          "epoch": 4,
+          "mode": "normal",
+          "expires_at_wall": null,
+          "applied_at_wall": 1796503950.960424,
+          "applied_at_mono": 1526678.930634855,
+          "reason": "probe_passed_release_3",
+          "pid": 1549
+        },
+        "counters": {
+          "requests": 36,
+          "degraded_served": 21,
+          "normal_ok": 15,
+          "failed": 0,
+          "stale_rejects": 0
+        }
+      }
+    }
+  },
+  "actions": {
+    "1": {
+      "epoch": 1,
+      "kind": "initial_lease_expiry",
+      "status": "done",
+      "strategy": "staged",
+      "due_wall": 1796503938.948816,
+      "due_mono": 1526666.917597,
+      "ttl_s": 10.0,
+      "targets": [
+        "inst-1",
+        "inst-2",
+        "inst-3",
+        "inst-4"
+      ],
+      "renewed": false,
+      "fired_wall": 1796503938.9476404,
+      "result": {
+        "strategy": "staged",
+        "clear_epoch": 2,
+        "safe": [
+          "inst-1",
+          "inst-3"
+        ],
+        "recovery": {
+          "renewed": [
+            "inst-2"
+          ],
+          "pending_offline": [
+            "inst-4"
+          ],
+          "unsafe": [
+            "inst-2"
+          ],
+          "offline": [
+            "inst-4"
+          ]
+        },
+        "decisions": {
+          "inst-1": {
+            "action": "release",
+            "epoch": 2,
+            "delivery_ok": true,
+            "status": 200
+          },
+          "inst-3": {
+            "action": "release",
+            "epoch": 2,
+            "delivery_ok": true,
+            "status": 200
+          },
+          "inst-2": {
+            "action": "renew",
+            "epoch": 3,
+            "classification": "unsafe",
+            "delivery_ok": true,
+            "status": 200
+          },
+          "inst-4": {
+            "action": "renew_pending",
+            "epoch": 3,
+            "classification": "offline",
+            "delivery_ok": false,
+            "status": 0
+          }
+        }
+      }
+    },
+    "3": {
+      "epoch": 3,
+      "kind": "renewed_lease_expiry",
+      "status": "done",
+      "strategy": "staged",
+      "due_wall": 1796503950.9550054,
+      "due_mono": 1526678.925216759,
+      "ttl_s": 12.0,
+      "targets": [
+        "inst-2",
+        "inst-4"
+      ],
+      "renewed": true,
+      "renewed_from_epoch": 1,
+      "fired_wall": 1796503950.9551587,
+      "result": {
+        "strategy": "staged",
+        "clear_epoch": 4,
+        "safe": [
+          "inst-2",
+          "inst-4"
+        ],
+        "recovery": {
+          "renewed": [],
+          "pending_offline": [],
+          "unsafe": [],
+          "offline": []
+        },
+        "decisions": {
+          "inst-2": {
+            "action": "release",
+            "epoch": 4,
+            "delivery_ok": true,
+            "status": 200
+          },
+          "inst-4": {
+            "action": "release",
+            "epoch": 4,
+            "delivery_ok": true,
+            "status": 200
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "status": 409,
+  "response": {
+    "ok": false,
+    "error": "stale_epoch",
+    "received_epoch": 2,
+    "applied_epoch": 3,
+    "instance_id": "inst-2"
+  },
+  "error": null,
+  "t": 13.50009118905291
+}

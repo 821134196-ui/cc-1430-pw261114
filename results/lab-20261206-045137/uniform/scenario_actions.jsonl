@@ -1,0 +1,13 @@
+{"t": 0.0, "wall": 1796503898.90586, "iso": "2026-12-06T04:51:38.905", "action": "controller_up", "pid": 725}
+{"t": 0.0, "wall": 1796503899.3196423, "iso": "2026-12-06T04:51:39.319", "action": "instances_up", "registered": ["inst-1", "inst-2", "inst-3", "inst-4"]}
+{"t": 0.0, "wall": 1796503899.3374655, "iso": "2026-12-06T04:51:39.337", "action": "workload_start", "rate_hz": 12.0, "duration_s": 27.0, "note": "enable round-trip 10ms"}
+{"t": 1.5, "wall": 1796503900.8317869, "iso": "2026-12-06T04:51:40.831", "action": "kill_instance", "iid": "inst-4", "pid": 743, "returncode": -9, "note": "SIGKILL before expiry"}
+{"t": 6.0, "wall": 1796503905.3304238, "iso": "2026-12-06T04:51:45.330", "action": "set_load", "iid": "inst-1", "load": 0.35, "status": 200, "ok": true, "error": null, "safe": true}
+{"t": 8.0, "wall": 1796503907.3302324, "iso": "2026-12-06T04:51:47.330", "action": "set_load", "iid": "inst-3", "load": 0.45, "status": 200, "ok": true, "error": null, "safe": true}
+{"t": 12.5, "wall": 1796503911.832833, "iso": "2026-12-06T04:51:51.832", "action": "redeliver_expiry", "epoch": 1, "status": 200, "fenced": true, "reason": "stale_epoch action=1 current=2", "note": "duplicate old expiry event"}
+{"t": 13.5, "wall": 1796503912.8329518, "iso": "2026-12-06T04:51:52.832", "action": "stray_clear_to_inst2", "target": "inst-2", "sent_epoch": 2, "status": 200, "rejected": false, "applied_epoch": null, "idempotent": true, "note": "late old clear reaching renewed instance"}
+{"t": 15.0, "wall": 1796503914.4329498, "iso": "2026-12-06T04:51:54.432", "action": "restart_instance", "iid": "inst-4", "pid": 1004, "healthy": true, "load": 0.95, "matched": true, "desired_epoch": 2, "applied_epoch": 2, "applied_mode": "normal", "note": "reconnect -> controller pushes latest desired (late receipt)"}
+{"t": 18.0, "wall": 1796503917.3303988, "iso": "2026-12-06T04:51:57.330", "action": "set_load", "iid": "inst-2", "load": 0.4, "status": 200, "ok": true, "error": null, "safe": true}
+{"t": 19.0, "wall": 1796503918.3305316, "iso": "2026-12-06T04:51:58.330", "action": "set_load", "iid": "inst-4", "load": 0.5, "status": 200, "ok": true, "error": null, "safe": true}
+{"t": 27.057, "wall": 1796503926.3861861, "iso": "2026-12-06T04:52:06.386", "action": "workload_stop", "submitted": 324}
+{"t": 29.066, "wall": 1796503928.3949661, "iso": "2026-12-06T04:52:08.394", "action": "collect_done"}

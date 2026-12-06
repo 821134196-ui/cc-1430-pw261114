@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "response": {
+    "ok": true,
+    "fenced": true,
+    "epoch": 1,
+    "reason": "stale_epoch action=1 current=2",
+    "action_status": "done",
+    "current_epoch": 2
+  },
+  "error": null,
+  "t": 12.50012333295308
+}
